@@ -1,0 +1,7 @@
+Expression (Project names)
+  Sorting (Sorting for ORDER BY)
+    Expression ((Before ORDER BY + Projection))
+      Aggregating
+        Expression (Before GROUP BY)
+          Filter ((WHERE + Change column names to column identifiers))
+            ReadFromMergeTree (analytics.orders)

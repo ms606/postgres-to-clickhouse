@@ -1,0 +1,17 @@
+GroupAggregate  (cost=664719.38..785387.24 rows=4022262 width=53) (actual time=3147.619..4431.725 rows=2928 loops=1)
+  Group Key: (((created_at AT TIME ZONE 'UTC'::text))::date), region
+  Buffers: shared hit=51866, temp read=14941 written=14944
+  ->  Sort  (cost=664719.38..674775.03 rows=4022262 width=19) (actual time=3146.819..3707.475 rows=4007339 loops=1)
+        Sort Key: (((created_at AT TIME ZONE 'UTC'::text))::date), region
+        Sort Method: external merge  Disk: 119528kB
+        Buffers: shared hit=51866, temp read=14941 written=14944
+        ->  Seq Scan on orders  (cost=0.00..140997.77 rows=4022262 width=19) (actual time=71.117..1281.808 rows=4007339 loops=1)
+              Filter: (status = ANY ('{paid,shipped,delivered}'::text[]))
+              Rows Removed by Filter: 1002666
+              Buffers: shared hit=51866
+Planning Time: 0.388 ms
+JIT:
+  Functions: 9
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 1.037 ms (Deform 0.373 ms), Inlining 11.669 ms, Optimization 30.008 ms, Emission 29.850 ms, Total 72.563 ms
+Execution Time: 4461.866 ms

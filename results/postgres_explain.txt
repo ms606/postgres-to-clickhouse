@@ -1,0 +1,29 @@
+Finalize GroupAggregate  (cost=106931.48..107738.07 rows=2924 width=53) (actual time=805.227..814.912 rows=2928 loops=1)
+  Group Key: (((created_at AT TIME ZONE 'UTC'::text))::date), region
+  Buffers: shared hit=51898
+  ->  Gather Merge  (cost=106931.48..107613.80 rows=5848 width=53) (actual time=805.191..812.135 rows=8784 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=51898
+        ->  Sort  (cost=105931.46..105938.77 rows=2924 width=53) (actual time=789.076..789.248 rows=2928 loops=3)
+              Sort Key: (((created_at AT TIME ZONE 'UTC'::text))::date), region
+              Sort Method: quicksort  Memory: 425kB
+              Buffers: shared hit=51898
+              Worker 0:  Sort Method: quicksort  Memory: 425kB
+              Worker 1:  Sort Method: quicksort  Memory: 425kB
+              ->  Partial HashAggregate  (cost=105711.96..105763.13 rows=2924 width=53) (actual time=787.186..787.763 rows=2928 loops=3)
+                    Group Key: ((created_at AT TIME ZONE 'UTC'::text))::date, region
+                    Batches: 1  Memory Usage: 2161kB
+                    Buffers: shared hit=51866
+                    Worker 0:  Batches: 1  Memory Usage: 2161kB
+                    Worker 1:  Batches: 1  Memory Usage: 2161kB
+                    ->  Parallel Seq Scan on orders  (cost=0.00..88951.16 rows=1676080 width=19) (actual time=5.483..418.090 rows=1335780 loops=3)
+                          Filter: (status = ANY ('{paid,shipped,delivered}'::text[]))
+                          Rows Removed by Filter: 334222
+                          Buffers: shared hit=51866
+Planning Time: 0.278 ms
+JIT:
+  Functions: 27
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 1.471 ms (Deform 0.298 ms), Inlining 0.000 ms, Optimization 0.859 ms, Emission 15.564 ms, Total 17.894 ms
+Execution Time: 815.741 ms
