@@ -11,10 +11,14 @@ CREATE TABLE IF NOT EXISTS orders (
 
 -- Any UPDATE bumps updated_at, so the sync worker can see that the row changed.
 -- (Doing this in the database, not in the app, means no code path can forget it.)
+-- clock_timestamp(), not now(): now() is when the *transaction started*, so with two
+-- overlapping transactions the one that commits last could carry the older time, and
+-- ClickHouse (which keeps the newest updated_at) would keep the stale version.
+-- This trigger runs after the row lock is taken, so the last writer gets the latest time.
 CREATE OR REPLACE FUNCTION orders_touch_updated_at() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-    NEW.updated_at := now();
+    NEW.updated_at := clock_timestamp();
     RETURN NEW;
 END;
 $$;

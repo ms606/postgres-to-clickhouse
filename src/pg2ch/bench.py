@@ -56,7 +56,10 @@ def run_benchmark(pg: psycopg.Connection, ch: Client, repeats: int = 5, out_dir:
     )
     ch_explain = "\n".join(r[0] for r in ch.query("EXPLAIN " + ch_sql).result_rows)
 
-    pg_size = pg.execute("SELECT pg_total_relation_size('orders')").fetchone()[0]
+    # Table and indexes separately: the fair comparison with ClickHouse is the table alone.
+    pg_table, pg_indexes = pg.execute(
+        "SELECT pg_table_size('orders'), pg_indexes_size('orders')"
+    ).fetchone()
     ch_bytes, ch_raw_bytes = ch.query(
         "SELECT sum(bytes_on_disk), sum(data_uncompressed_bytes) FROM system.parts "
         "WHERE database = currentDatabase() AND table = 'orders' AND active"
@@ -76,7 +79,8 @@ def run_benchmark(pg: psycopg.Connection, ch: Client, repeats: int = 5, out_dir:
             "seconds_median": round(pg_median, 4),
             "seconds_min": round(min(pg_times), 4),
             "seconds_all": [round(t, 4) for t in pg_times],
-            "table_size_mb": round(pg_size / 1e6, 1),
+            "table_size_mb": round(pg_table / 1e6, 1),
+            "index_size_mb": round(pg_indexes / 1e6, 1),
         },
         "clickhouse": {
             "version": ch.query("SELECT version()").result_rows[0][0],
@@ -107,7 +111,8 @@ def to_markdown(r: dict) -> str:
         f"|---|---|---|\n"
         f"| Report time (median of {r['repeats']}) | {pg['seconds_median']:.3f} s | {ch['seconds_median']:.3f} s |\n"
         f"| Fastest run | {pg['seconds_min']:.3f} s | {ch['seconds_min']:.3f} s |\n"
-        f"| Table size on disk | {pg['table_size_mb']:,.0f} MB | {ch['table_size_mb']:,.0f} MB |\n"
+        f"| Table size on disk | {pg['table_size_mb']:,.0f} MB (+ {pg['index_size_mb']:,.0f} MB indexes) "
+        f"| {ch['table_size_mb']:,.0f} MB |\n"
         f"\nRows: {r['rows_in_table']:,}. Same result on both sides: "
         f"{'yes' if r['results_match'] else 'NO'}. "
         f"ClickHouse was **{r['speedup']}x** faster on this report. Measured {r['measured_at']} "

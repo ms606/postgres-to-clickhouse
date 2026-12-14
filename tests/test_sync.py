@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import time
 from datetime import timedelta
 from decimal import Decimal
 
+import psycopg
 import pytest
 
 from pg2ch import sync as sync_module
@@ -142,3 +144,23 @@ def test_bookmark_survives_between_runs(seeded):
     newest = pg.execute("SELECT updated_at, id FROM orders ORDER BY updated_at DESC, id DESC LIMIT 1").fetchone()
     assert load_watermark(ch) == result.watermark
     assert (result.watermark.updated_at, result.watermark.id) == newest
+
+
+def test_overlapping_transactions_keep_the_last_committed_version(seeded, pg_dsn):
+    """Transaction 1 starts first but commits last. ClickHouse must end up with its version."""
+    pg, ch = seeded
+    run_sync(pg, ch)
+
+    with psycopg.connect(pg_dsn, autocommit=False) as slow:
+        slow.execute("SELECT 1")  # transaction 1 starts now
+        time.sleep(0.05)
+        pg.execute("UPDATE orders SET amount = 111.11 WHERE id = 42")  # transaction 2 commits first
+        run_sync(pg, ch, lookback=timedelta(seconds=60))  # the worker copies transaction 2's version
+        slow.execute("UPDATE orders SET amount = 222.22 WHERE id = 42")
+        slow.commit()  # transaction 1 commits last: 222.22 is the truth
+
+    run_sync(pg, ch, lookback=timedelta(seconds=60))
+
+    assert pg.execute("SELECT amount FROM orders WHERE id = 42").fetchone()[0] == Decimal("222.22")
+    assert ch.query("SELECT amount FROM orders FINAL WHERE id = 42").result_rows[0][0] == Decimal("222.22")
+    assert verify(pg, ch).ok

@@ -1,39 +1,40 @@
 {
-  "measured_at": "2026-12-13T21:26:36+00:00",
+  "measured_at": "2026-12-14T05:41:35+00:00",
   "machine": "Darwin arm64, Docker on localhost",
-  "rows_in_table": 5010005,
+  "rows_in_table": 5010000,
   "report": "revenue by day and region (paid/shipped/delivered orders)",
   "report_result_rows": 2928,
   "results_match": true,
   "repeats": 5,
   "postgres": {
     "version": "17.12",
-    "seconds_median": 0.7175,
-    "seconds_min": 0.684,
+    "seconds_median": 0.6702,
+    "seconds_min": 0.6449,
     "seconds_all": [
-      0.684,
-      0.7175,
-      0.7038,
-      0.7735,
-      0.7816
+      0.6785,
+      0.6702,
+      0.6759,
+      0.6449,
+      0.6699
     ],
-    "table_size_mb": 695.8
+    "table_size_mb": 425.0,
+    "index_size_mb": 270.7
   },
   "clickhouse": {
     "version": "25.8.33.6",
-    "seconds_median": 0.2299,
-    "seconds_min": 0.2008,
+    "seconds_median": 0.24,
+    "seconds_min": 0.2368,
     "seconds_all": [
-      0.23,
-      0.3025,
-      0.2299,
-      0.2008,
-      0.224
+      0.3041,
+      0.2372,
+      0.24,
+      0.2368,
+      0.2463
     ],
-    "rows_read": 6488403,
-    "bytes_read_mb": 220.7,
-    "table_size_mb": 140.4,
-    "table_size_uncompressed_mb": 191.6
+    "rows_read": 6887016,
+    "bytes_read_mb": 234.3,
+    "table_size_mb": 140.8,
+    "table_size_uncompressed_mb": 190.9
   },
-  "speedup": 3.1
+  "speedup": 2.8
 }

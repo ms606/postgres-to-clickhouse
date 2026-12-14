@@ -30,7 +30,15 @@ bench:              ## time the report on both databases, write results/
 test:               ## run the test suite (needs `make up`)
 	$(PY)/pytest -v
 
-demo: up seed sync verify simulate sync verify bench  ## the whole story, end to end
+# Spelled out as commands: as prerequisites, make would run "sync" and "verify" only once.
+demo: up            ## the whole story, end to end
+	$(PY)/pg2ch seed --rows $(ROWS)
+	$(PY)/pg2ch sync
+	$(PY)/pg2ch verify
+	$(PY)/pg2ch simulate
+	$(PY)/pg2ch sync
+	$(PY)/pg2ch verify
+	$(PY)/pg2ch bench
 
 clean:              ## stop containers AND delete their data
 	docker compose down -v

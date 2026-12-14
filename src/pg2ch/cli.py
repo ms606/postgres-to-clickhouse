@@ -72,9 +72,9 @@ def main(argv: list[str] | None = None) -> int:
             report = verify.verify(pg, ch)
             print(f"PostgreSQL rows: {report.pg_rows:,}")
             print(f"ClickHouse rows: {report.ch_rows:,}")
-            print(f"Days compared:   {report.days_checked}")
+            print(f"Groups compared: {report.groups_checked:,} (day x region x status)")
             if report.ok:
-                print("OK: both sides match (row count, and orders + revenue per day)")
+                print("OK: both sides match (row count, and orders + revenue per group)")
                 return 0
             print(f"MISMATCH: {len(report.mismatches)} problem(s)", file=sys.stderr)
             for line in report.mismatches[:20]:

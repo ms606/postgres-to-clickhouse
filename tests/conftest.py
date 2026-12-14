@@ -46,6 +46,12 @@ def databases():
 
 
 @pytest.fixture
+def pg_dsn(databases) -> str:
+    """For tests that need a second, independent PostgreSQL connection."""
+    return SETTINGS.pg_dsn
+
+
+@pytest.fixture
 def pg(databases):
     conn = db.connect_postgres(SETTINGS.pg_dsn)
     schema.drop_postgres_schema(conn)
